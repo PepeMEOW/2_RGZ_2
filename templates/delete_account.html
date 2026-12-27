@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление аккаунта{% endblock %}
+
+{% block main %}
+
+<div class="auth-container">
+
+    <h1>Удаление аккаунта</h1>
+
+    <p class="delete-warning">
+        {{ session['name'] }}, вы уверены, что хотите удалить аккаунт?
+    </p>
+
+    <p class="delete-warning">
+        Все ваши бронирования будут удалены.
+        Восстановить аккаунт будет невозможно.
+    </p>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="post">
+
+        <div class="form-group">
+            <label for="password">
+                Подтвердите пароль
+            </label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Введите пароль"
+                   required>
+        </div>
+
+        <button type="submit" class="btn">
+            Удалить аккаунт
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('index') }}" class="back-link">
+        Отмена
+    </a>
+
+</div>
+
+{% endblock %}

@@ -180,5 +180,60 @@ def logout():
     return redirect(url_for('index'))
 
 
+@app.route('/delete_account', methods=['GET', 'POST'])
+def delete_account():
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))    #перенаправление если не авторизован
+
+    if request.method == 'GET':
+        return render_template('delete_account.html')
+
+    password = request.form.get('password', '')
+
+    if not password:
+        return render_template(
+            'delete_account.html',
+            error='Введите пароль'
+        )
+
+    conn, cur = db_connect()
+                                                #получение пороля из БД
+
+    try:
+        cur.execute("""                                               SELECT password
+            FROM users
+            WHERE id = %s;
+        """, (session['user_id'],))
+
+        user = cur.fetchone()
+
+        if user is None:
+            session.clear()
+            return redirect(url_for('login'))
+
+        if not check_password_hash(user['password'], password):
+            return render_template(
+                'delete_account.html',
+                error='Неверный пароль'
+            )
+
+        cur.execute("""
+            DELETE FROM users
+            WHERE id = %s;
+        """, (session['user_id'],))
+
+        conn.commit()
+
+    finally:
+        db_close(conn, cur)
+
+    session.clear()
+
+    flash('Ваш аккаунт успешно удалён')
+
+    return redirect(url_for('index'))
+
+
 if __name__ == '__main__':
     app.run(debug=True)

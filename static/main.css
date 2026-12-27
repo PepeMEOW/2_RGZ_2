@@ -163,3 +163,25 @@ footer {
     min-width: 130px;
     text-align: center;
 }
+
+
+
+.delete-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #ff6b6b;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.delete-link:hover {
+    color: #ff3535;
+    text-decoration: underline;
+}
+
+.delete-warning {
+    color: #ccccd5;
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
