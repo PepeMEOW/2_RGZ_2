@@ -1,0 +1,51 @@
+body {
+    margin: 0;
+    background-color: #111116;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background-color: #1b1b23;
+    padding: 25px 60px;
+    border-bottom: 1px solid #33333d;
+}
+
+.logo {
+    color: #e50914;
+    font-size: 30px;
+    font-weight: bold;
+    text-decoration: none;
+    letter-spacing: 3px;
+}
+
+main {
+    flex: 1;
+    padding: 40px;
+}
+
+.welcome {
+    text-align: center;
+    margin-top: 150px;
+}
+
+.welcome h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.welcome p {
+    color: #a5a5b0;
+    font-size: 20px;
+}
+
+footer {
+    background-color: #1b1b23;
+    color: #a5a5b0;
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid #33333d;
+}
