@@ -3,10 +3,13 @@ import string
 
 from flask import (
     Flask, render_template, request,
-    redirect, url_for, flash
+    redirect, url_for, flash, session
 )
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
 
 from db import db_connect, db_close
 
@@ -23,6 +26,9 @@ def index():
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
+    
+    if 'user_id' in session:
+        return redirect(url_for('index'))
 
     if request.method == 'GET':
         return render_template('register.html')
@@ -95,6 +101,81 @@ def register():
         db_close(conn, cur)
 
     flash('Регистрация прошла успешно!')
+
+    return redirect(url_for('index'))
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+
+    if 'user_id' in session:
+        return redirect(url_for('index'))
+
+    if request.method == 'GET':
+        return render_template('login.html')
+
+    login = request.form.get('login', '')
+    password = request.form.get('password', '')
+
+    if not login or not password:
+        return render_template(
+            'login.html',
+            error='Заполните все поля'
+        )
+
+    allowed_chars = (
+        string.ascii_letters +
+        string.digits +
+        string.punctuation
+    )
+
+    if len(login) > 50 or not all(
+        char in allowed_chars for char in login + password
+    ):
+        return render_template(
+            'login.html',
+            error='Недопустимые символы или длина логина'
+        )
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute("""
+            SELECT id, name, login, password
+            FROM users
+            WHERE login = %s;
+        """, (login,))
+
+        user = cur.fetchone()
+
+    finally:
+        db_close(conn, cur)
+
+    if user is None or not check_password_hash(
+        user['password'], password
+    ):
+        return render_template(
+            'login.html',
+            error='Неверный логин или пароль'
+        )
+
+    session.clear()
+
+    session['user_id'] = user['id']         #сохранение сессии
+    session['name'] = user['name']
+    session['login'] = user['login']
+ 
+    flash('Вы успешно вошли в аккаунт!')
+
+    return redirect(url_for('index'))
+
+
+@app.route('/logout', methods=['POST'])
+def logout():
+
+    session.clear()
+
+    flash('Вы вышли из аккаунта')
 
     return redirect(url_for('index'))
 

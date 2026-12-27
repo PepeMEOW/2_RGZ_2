@@ -6,19 +6,43 @@
 
 <div class="welcome">
 
-    <h1>Добро пожаловать в кинотеатр</h1>
-
-    <p>Бронируйте лучшие места на любимые фильмы</p>
-
-    {% for message in get_flashed_messages() %}       <!--получуате сообщения-->
-        <div class="success">                         <!--которые мы сохранили с помощью функции flash-->
+    {% for message in get_flashed_messages() %}
+        <div class="success">
             {{ message }}
         </div>
     {% endfor %}
 
-    <a href="{{ url_for('register') }}" class="btn">
-        Регистрация
-    </a>
+    {% if session.get('user_id') %}                         <!-- это конструкция jinja Она проверяет наличие идентификатора пользователя в сессии.-->
+
+        <h1>Добро пожаловать, {{ session['name'] }}!</h1>
+
+        <p>Вы вошли в аккаунт {{ session['login'] }}</p>
+
+        <form action="{{ url_for('logout') }}" method="post">
+            <button type="submit" class="btn">
+                Выйти из аккаунта
+            </button>
+        </form>
+
+    {% else %}
+
+        <h1>Добро пожаловать в кинотеатр</h1>
+
+        <p>Бронируйте лучшие места на любимые фильмы</p>
+
+        <div class="auth-buttons">
+
+            <a href="{{ url_for('login') }}" class="btn">
+                Войти
+            </a>
+
+            <a href="{{ url_for('register') }}" class="btn">
+                Регистрация
+            </a>
+
+        </div>
+
+    {% endif %}
 
 </div>
 
