@@ -262,6 +262,61 @@ def delete_account():
 
     return redirect(url_for('index'))
 
+@app.route('/session/<int:session_id>')   #здесь создаем маршрут с измененным параметром
+def show_session(session_id):             #чтобы с помощью id сессии перекидывать на страницу с сеансом
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    conn, cur = db_connect()
+
+    try:                            #Инфа о конкретном сеансе
+        cur.execute("""
+            SELECT
+                id,
+                movie,
+                date,
+                time,
+                date + time <=
+                    (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Novosibirsk')
+                    AS is_past
+            FROM sessions
+            WHERE id = %s;
+        """, (session_id,))
+
+        cinema_session = cur.fetchone()
+
+        if cinema_session is None:
+            flash('Сеанс не найден')
+            return redirect(url_for('index'))
+                                                                #инфа о местах
+        cur.execute("""
+            SELECT
+                bookings.seat_number,
+                bookings.user_id,
+                users.name
+            FROM bookings
+            JOIN users ON bookings.user_id = users.id
+            WHERE bookings.session_id = %s;
+        """, (session_id,))
+
+        bookings = cur.fetchall()
+
+    finally:
+        db_close(conn, cur)
+
+    seats = {}
+
+    for booking in bookings:
+        seats[booking['seat_number']] = booking
+
+    return render_template(
+        'session.html',
+        cinema_session=cinema_session,
+        seats=seats
+    )
+
+
 
 if __name__ == '__main__':
     app.run(debug=True)

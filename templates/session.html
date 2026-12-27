@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cinema_session.movie }}{% endblock %}
+
+{% block main %}
+
+<div class="cinema-container">
+
+    <h1>{{ cinema_session.movie }}</h1>             <!--Вывод инфы о фильме-->
+
+    <div class="cinema-info">
+        {{ cinema_session.date.strftime('%d.%m.%Y') }}
+        |
+        {{ cinema_session.time.strftime('%H:%M') }}
+    </div>
+
+    {% if cinema_session.is_past %}
+
+        <div class="status-past">
+            Сеанс прошёл. Доступен только просмотр.
+        </div>
+
+    {% endif %}
+
+    <div class="screen">
+        ЭКРАН
+    </div>
+
+    <div class="hall">
+
+        {% for number in range(1, 31) %}        <!--Формирование 30 мест-->
+
+            {% if number in seats %}
+
+                {% if seats[number].user_id == session['user_id'] %}  <!--Определение владельца места-->
+
+                    <div class="seat my-seat"
+                         title="Ваше место">
+                        {{ number }}
+                    </div>
+
+                {% else %}
+
+                    <div class="seat occupied"
+                         title="Занято: {{ seats[number].name }}">
+                        {{ number }}
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="seat free"
+                     title="Свободно">
+                    {{ number }}
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+    <div class="legend">
+
+        <div class="legend-item">
+            <span class="legend-color free"></span>
+            Свободно
+        </div>
+
+        <div class="legend-item">
+            <span class="legend-color occupied"></span>
+            Занято
+        </div>
+
+        <div class="legend-item">
+            <span class="legend-color my-seat"></span>
+            Ваше место
+        </div>
+
+    </div>
+
+    <div class="seats-count">
+        Свободных мест: {{ 30 - seats|length }} из 30    <!--Подсчет мест lenght - кол-во элементов в словаре-->
+    </div>
+
+    {% if seats %}
+
+        <div class="bookings-info">
+
+            <h3>Забронированные места</h3>
+
+            {% for number, booking in seats|dictsort %}
+
+                <p>
+                    Место № {{ number }} — {{ booking.name }}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="btn">
+        Вернуться к расписанию
+    </a>
+
+</div>
+
+{% endblock %}

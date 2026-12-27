@@ -70,6 +70,11 @@
 
                 {% endif %}
 
+                <a href="{{ url_for('show_session', session_id=cinema_session.id) }}"
+                    class="btn session-btn">
+                        Посмотреть места
+                </a>
+
             </div>
 
         {% else %}
