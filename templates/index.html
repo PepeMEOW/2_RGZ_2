@@ -3,9 +3,23 @@
 {% block title %}Главная страница{% endblock %}
 
 {% block main %}
-    <div class="welcome">
-        <h1>Добро пожаловать в кинотеатр</h1>
 
-        <p>Бронируйте лучшие места на любимые фильмы</p>
-    </div>
+<div class="welcome">
+
+    <h1>Добро пожаловать в кинотеатр</h1>
+
+    <p>Бронируйте лучшие места на любимые фильмы</p>
+
+    {% for message in get_flashed_messages() %}       <!--получуате сообщения-->
+        <div class="success">                         <!--которые мы сохранили с помощью функции flash-->
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <a href="{{ url_for('register') }}" class="btn">
+        Регистрация
+    </a>
+
+</div>
+
 {% endblock %}

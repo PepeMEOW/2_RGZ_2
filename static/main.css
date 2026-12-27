@@ -49,3 +49,103 @@ footer {
     padding: 20px;
     border-top: 1px solid #33333d;
 }
+
+
+
+.auth-container {
+    max-width: 400px;
+    margin: 60px auto;
+    background-color: #1b1b23;
+    padding: 40px;
+    border-radius: 15px;
+    border: 1px solid #33333d;
+}
+
+.auth-container h1 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #ccccd5;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    box-sizing: border-box;
+    background-color: #111116;
+    border: 1px solid #3a3a45;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #e50914;
+}
+
+.btn {
+    display: inline-block;
+    background-color: #e50914;
+    color: white;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background-color: #b80710;
+}
+
+.auth-container .btn {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.welcome .btn {
+    margin-top: 20px;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    color: #a5a5b0;
+    margin-top: 20px;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: white;
+}
+
+.error {
+    background-color: #421b22;
+    color: #ff8585;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.success {
+    background-color: #173c2b;
+    color: #69df9c;
+    padding: 12px;
+    border-radius: 8px;
+    max-width: 400px;
+    margin: 20px auto;
+    text-align: center;
+}
