@@ -4,31 +4,85 @@
 
 {% block main %}
 
-<div class="welcome">
+{% for message in get_flashed_messages() %}    
+    <div class="success">
+        {{ message }}
+    </div>
+{% endfor %}
 
-    {% for message in get_flashed_messages() %}
-        <div class="success">
-            {{ message }}
+{% if session.get('user_id') %}
+
+    <div class="user-panel">
+
+        <div class="user-info">
+            Добро пожаловать, {{ session['name'] }}!
         </div>
-    {% endfor %}
 
-    {% if session.get('user_id') %}                         <!-- это конструкция jinja Она проверяет наличие идентификатора пользователя в сессии.-->
+        <div class="user-actions">
 
-        <h1>Добро пожаловать, {{ session['name'] }}!</h1>
+            <form action="{{ url_for('logout') }}" method="post">
+                <button type="submit" class="btn">
+                    Выйти
+                </button>
+            </form>
 
-        <p>Вы вошли в аккаунт {{ session['login'] }}</p>
+            <a href="{{ url_for('delete_account') }}"
+               class="delete-link">
+                Удалить аккаунт
+            </a>
 
-        <form action="{{ url_for('logout') }}" method="post">
-            <button type="submit" class="btn">
-                Выйти из аккаунта
-            </button>
-        </form>
+        </div>
 
-        <a href="{{ url_for('delete_account') }}" class="delete-link">
-            Удалить аккаунт
-        </a>
+    </div>
 
-    {% else %}
+    <h1 class="schedule-title">Расписание сеансов</h1>
+
+    <div class="sessions-grid">
+
+        {% for cinema_session in sessions %}   <!--Вывод сеансов через цикл-->
+
+            <div class="session-card
+                {% if cinema_session.is_past %}past{% endif %}">
+
+                <h2>{{ cinema_session.movie }}</h2>
+
+                <div class="session-date">
+                    Дата:
+                    {{ cinema_session.date.strftime('%d.%m.%Y') }}
+                </div>
+
+                <div class="session-time">
+                    Время:
+                    {{ cinema_session.time.strftime('%H:%M') }}
+                </div>
+
+                {% if cinema_session.is_past %}  <!--определение статуса сеанса через вычисляемый столбец в БД-->
+
+                    <div class="status-past">
+                        Сеанс прошёл
+                    </div>
+
+                {% else %}
+
+                    <div class="status-available">
+                        Предстоящий сеанс
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <p>На данный момент сеансов нет.</p>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="welcome">
 
         <h1>Добро пожаловать в кинотеатр</h1>
 
@@ -46,8 +100,8 @@
 
         </div>
 
-    {% endif %}
+    </div>
 
-</div>
+{% endif %}
 
 {% endblock %}

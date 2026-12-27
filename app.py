@@ -21,7 +21,35 @@ app.secret_key = os.environ['SECRET_KEY']
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+
+    if 'user_id' not in session:
+        return render_template('index.html')
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute("""
+            SELECT
+                id,
+                movie,
+                date,
+                time,
+                date + time <=
+                    (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Novosibirsk')
+                    AS is_past
+            FROM sessions
+            ORDER BY is_past, date, time;
+        """)
+
+        sessions = cur.fetchall()
+
+    finally:
+        db_close(conn, cur)
+
+    return render_template(
+        'index.html',
+        sessions=sessions
+    )
 
 
 @app.route('/register', methods=['GET', 'POST'])

@@ -185,3 +185,117 @@ footer {
     line-height: 1.5;
     margin-bottom: 20px;
 }
+
+
+.user-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    background-color: #1b1b23;
+    padding: 20px 30px;
+    border-radius: 12px;
+    border: 1px solid #33333d;
+    margin-bottom: 40px;
+}
+
+.user-info {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.user-actions .delete-link {
+    margin-top: 0;
+}
+
+.user-actions .btn {
+    padding: 10px 25px;
+}
+
+.schedule-title {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 35px;
+}
+
+.sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(min(100%, 270px), 1fr)
+    );
+    gap: 25px;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.session-card {
+    background-color: #1b1b23;
+    border: 1px solid #33333d;
+    border-radius: 15px;
+    padding: 25px;
+    transition: 0.3s;
+}
+
+.session-card:hover {
+    transform: translateY(-5px);
+    border-color: #e50914;
+    box-shadow: 0 5px 20px rgba(229, 9, 20, 0.2);
+}
+
+.session-card h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 24px;
+    color: white;
+}
+
+.session-date {
+    color: #b7b7c5;
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.session-time {
+    color: #b7b7c5;
+    font-size: 17px;
+    margin-bottom: 25px;
+}
+
+.status-available {
+    background-color: #173c2b;
+    color: #69df9c;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.status-past {
+    background-color: #33333d;
+    color: #b5b5c5;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.session-card.past {
+    background-color: #17171d;
+    border-color: #2a2a34;
+}
+
+.session-card.past h2 {
+    color: #a5a5b0;
+}
+
+.session-card.past:hover {
+    transform: none;
+    border-color: #44444f;
+    box-shadow: none;
+}
