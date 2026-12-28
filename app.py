@@ -326,9 +326,10 @@ def show_session(session_id):             #чтобы с помощью id се�
         if cinema_session is None:
             flash('Сеанс не найден')
             return redirect(url_for('index'))
-                                                                #инфа о местах
+                                                                #инфа о местах(id брони)
         cur.execute("""
             SELECT
+                bookings.id AS booking_id,
                 bookings.seat_number,
                 bookings.user_id,
                 users.name
@@ -586,6 +587,111 @@ def admin():
         'admin.html',
         sessions=sessions
     )
+
+
+@app.route('/admin/delete_session/<int:session_id>', methods=['POST'])
+def delete_session(session_id):
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    if not g.is_admin:
+        flash('Недостаточно прав для удаления сеанса', 'error')
+        return redirect(url_for('index'))
+
+    if not session.get('csrf_token') or (
+        request.form.get('csrf_token') != session['csrf_token']
+    ):
+        return 'Некорректный запрос', 400
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute("""
+            DELETE FROM sessions
+            WHERE id = %s
+              AND date + time >
+                  (clock_timestamp() AT TIME ZONE 'Asia/Novosibirsk')
+            RETURNING id;
+        """, (session_id,))
+
+        deleted_session = cur.fetchone()
+
+        if deleted_session is None:
+            flash(
+                'Сеанс не найден или уже прошёл',
+                'error'
+            )
+        else:
+            conn.commit()
+
+            flash(
+                'Сеанс успешно удалён',
+                'success'
+            )
+
+    finally:
+        db_close(conn, cur)
+
+    return redirect(url_for('admin'))
+
+
+@app.route(
+    '/admin/cancel_booking/<int:session_id>/<int:booking_id>',
+    methods=['POST']
+)
+def admin_cancel_booking(session_id, booking_id):
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    if not g.is_admin:
+        flash('Недостаточно прав для снятия брони', 'error')
+        return redirect(url_for('index'))
+
+    if not session.get('csrf_token') or (
+        request.form.get('csrf_token') != session['csrf_token']
+    ):
+        return 'Некорректный запрос', 400
+
+    conn, cur = db_connect()
+
+    try:                                #удаление брони  #using - сверяет данные с дргуими таблицами
+        cur.execute("""                     
+            DELETE FROM bookings
+            USING sessions
+            WHERE bookings.id = %s
+              AND bookings.session_id = %s
+              AND bookings.session_id = sessions.id
+              AND sessions.date + sessions.time >
+                  (clock_timestamp() AT TIME ZONE 'Asia/Novosibirsk')
+            RETURNING bookings.seat_number;
+        """, (booking_id, session_id))
+
+        booking = cur.fetchone()
+
+        if booking is None:
+            flash(
+                'Бронирование не найдено или сеанс уже прошёл',
+                'error'
+            )
+
+        else:
+            conn.commit()
+
+            flash(
+                f"Бронь места № {booking['seat_number']} снята",
+                'success'
+            )
+
+    finally:
+        db_close(conn, cur)
+
+    return redirect(url_for(
+        'show_session',
+        session_id=session_id
+    ))
+
 
 if __name__ == '__main__':
     app.run(debug=True)

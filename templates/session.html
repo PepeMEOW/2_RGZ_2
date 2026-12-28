@@ -154,13 +154,47 @@
 
             {% for number, booking in seats|dictsort %}
 
-                <p>
-                    Место № {{ number }} — {{ booking.name }}
-                </p>
+                <div class="booking-row">
+
+                    <span>
+                        Место № {{ number }} — {{ booking.name }}
+                    </span>
+
+                    {% if g.is_admin and not cinema_session.is_past %}
+
+                        <form method="post"
+                            action="{{ url_for('admin_cancel_booking',
+                            session_id=cinema_session.id,
+                            booking_id=booking.booking_id) }}"
+                            data-confirm="Снять бронирование этого места?">
+
+                            <input type="hidden"
+                                name="csrf_token"
+                                value="{{ session['csrf_token'] }}">
+
+                            <button type="submit" class="delete-btn">
+                                Снять бронь
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
 
             {% endfor %}
 
         </div>
+
+    {% endif %}
+
+
+    {% if g.is_admin %}
+
+        <a href="{{ url_for('admin') }}"
+        class="btn admin-btn">
+            Панель администратора
+        </a>
 
     {% endif %}
 

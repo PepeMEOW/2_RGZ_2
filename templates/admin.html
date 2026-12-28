@@ -94,6 +94,7 @@
                     <th>Время</th>
                     <th>Статус</th>
                     <th>Места</th>
+                    <th>Действие</th>
                 </tr>
             </thead>
 
@@ -140,13 +141,43 @@
                                 Просмотр
                             </a>
                         </td>
+                    
+                        <td>
+<!--Удаление сеанса-->
+                            {% if not cinema_session.is_past %}         <!--Удаление только предстоящих сеансов-->
+
+                                <form method="post"
+                                    action="{{ url_for('delete_session',
+                                    session_id=cinema_session.id) }}"
+                                    data-confirm="Удалить сеанс и все его бронирования?">
+
+                                    <input type="hidden"
+                                        name="csrf_token"
+                                        value="{{ session['csrf_token'] }}">
+
+                                    <button type="submit" class="delete-btn">
+                                        Удалить
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="admin-past">
+                                    Недоступно
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
 
                     </tr>
 
                 {% else %}
 
                     <tr>
-                        <td colspan="6">
+                        <td colspan="7">
                             Сеансов пока нет
                         </td>
                     </tr>
