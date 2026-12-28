@@ -1,10 +1,11 @@
 import os
 import string
 import secrets
+from datetime import datetime
 
 from flask import (
     Flask, render_template, request,
-    redirect, url_for, flash, session
+    redirect, url_for, flash, session, g
 )
 
 from werkzeug.security import (
@@ -18,6 +19,40 @@ from db import db_connect, db_close
 app = Flask(__name__)
 
 app.secret_key = os.environ['SECRET_KEY']
+
+@app.before_request         #Декоратор @app.before_request позволяет выполнить функцию перед обработкой каждого входящего запроса.
+def load_user():
+
+    g.is_admin = False
+
+    if 'user_id' not in session:
+        return
+
+    if request.endpoint == 'static':
+        return
+
+    conn, cur = db_connect()
+                                #получение админки
+    try:
+        cur.execute("""
+            SELECT is_admin
+            FROM users
+            WHERE id = %s;
+        """, (session['user_id'],))
+
+        user = cur.fetchone()
+
+    finally:
+        db_close(conn, cur)
+
+    if user is None:
+        session.clear()
+        return
+
+    g.is_admin = user['is_admin']
+
+    if 'csrf_token' not in session:
+        session['csrf_token'] = secrets.token_hex(32)
 
 
 @app.route('/')
@@ -269,8 +304,6 @@ def show_session(session_id):             #чтобы с помощью id се�
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
-    if 'csrf_token' not in session:                                 #сервак проверяет токен
-        session['csrf_token'] = secrets.token_hex(32)
 
     conn, cur = db_connect()
 
@@ -458,6 +491,101 @@ def manage_seat(session_id, seat_number):
         session_id=session_id
     ))
 
+
+@app.route('/admin', methods=['GET', 'POST'])
+def admin():
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    if not g.is_admin:
+        flash('Недостаточно прав для доступа', 'error')
+        return redirect(url_for('index'))
+
+    if request.method == 'POST':
+
+        if request.form.get('csrf_token') != session['csrf_token']:
+            return 'Некорректный запрос', 400
+
+        movie = request.form.get('movie', '').strip()
+        date = request.form.get('date', '')
+        time = request.form.get('time', '')
+
+        if not movie or not date or not time:
+            flash('Заполните все поля', 'error')
+            return redirect(url_for('admin'))
+
+        if len(movie) > 150:
+            flash('Название фильма слишком длинное', 'error')
+            return redirect(url_for('admin'))
+
+        try:
+            session_datetime = datetime.strptime(
+                f'{date} {time}',
+                '%Y-%m-%d %H:%M'
+            )
+
+        except ValueError:
+            flash('Некорректная дата или время', 'error')
+            return redirect(url_for('admin'))
+
+        conn, cur = db_connect()
+
+        try:
+            cur.execute("""
+                INSERT INTO sessions (movie, date, time)
+                SELECT %s, %s, %s
+                WHERE %s >
+                    (clock_timestamp() AT TIME ZONE 'Asia/Novosibirsk')
+                RETURNING id;
+            """, (
+                movie,
+                session_datetime.date(),
+                session_datetime.time(),
+                session_datetime
+            ))
+
+            new_session = cur.fetchone()
+
+            if new_session is None:
+                flash(
+                    'Нельзя создать сеанс в прошлом',
+                    'error'
+                )
+            else:
+                conn.commit()
+                flash('Сеанс успешно добавлен', 'success')
+
+        finally:
+            db_close(conn, cur)
+
+        return redirect(url_for('admin'))
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute("""
+            SELECT
+                id,
+                movie,
+                date,
+                time,
+                date + time <=
+                    (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Novosibirsk')
+                    AS is_past
+            FROM sessions
+            ORDER BY is_past, date, time;
+        """)
+
+        sessions = cur.fetchall()
+
+    finally:
+        db_close(conn, cur)
+
+    return render_template(
+        'admin.html',
+        sessions=sessions
+    )
 
 if __name__ == '__main__':
     app.run(debug=True)

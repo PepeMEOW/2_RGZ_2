@@ -485,3 +485,99 @@ button.seat:active {
     max-width: 450px;
     margin: 20px auto;
 }
+
+
+.admin-btn {
+    background-color: #3156c8;
+}
+
+.admin-btn:hover {
+    background-color: #2544a5;
+}
+
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-container h1 {
+    text-align: center;
+    font-size: 36px;
+}
+
+.admin-container h2 {
+    margin-bottom: 25px;
+}
+
+.admin-form {
+    max-width: 550px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: #1b1b23;
+    border: 1px solid #33333d;
+    border-radius: 15px;
+}
+
+.admin-form h2 {
+    text-align: center;
+    margin-top: 0;
+}
+
+.admin-form .btn {
+    width: 100%;
+}
+
+.admin-form input[type="date"],
+.admin-form input[type="time"] {
+    color-scheme: dark;
+}
+
+.table-container {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #33333d;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #1b1b23;
+    text-align: center;
+}
+
+.admin-table th {
+    background-color: #292934;
+    padding: 18px;
+    color: white;
+}
+
+.admin-table td {
+    padding: 16px;
+    border-bottom: 1px solid #33333d;
+}
+
+.admin-table tbody tr:hover {
+    background-color: #252531;
+}
+
+.admin-available {
+    color: #69df9c;
+}
+
+.admin-past {
+    color: #a5a5b0;
+}
+
+.admin-link {
+    color: #80aaff;
+    text-decoration: none;
+}
+
+.admin-link:hover {
+    text-decoration: underline;
+}
+
+.admin-container .error {
+    max-width: 550px;
+    margin: 20px auto;
+}
