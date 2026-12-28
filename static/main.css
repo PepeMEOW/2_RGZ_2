@@ -443,3 +443,45 @@ footer {
         font-size: 14px;
     }
 }
+
+
+.hall form {
+    margin: 0;
+    width: 100%;
+}
+
+button.seat {
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+}
+
+button.seat.free:hover {
+    background-color: #2ecc71;
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+}
+
+button.seat.my-seat:hover {
+    background-color: #4388ff;
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(67, 136, 255, 0.3);
+}
+
+button.seat:active {
+    transform: scale(0.95);
+}
+
+.seat.occupied {
+    cursor: not-allowed;
+}
+
+.cinema-container .error {
+    max-width: 450px;
+    margin: 20px auto;
+}
+
+.cinema-container .success {
+    max-width: 450px;
+    margin: 20px auto;
+}

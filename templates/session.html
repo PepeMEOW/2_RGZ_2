@@ -6,13 +6,22 @@
 
 <div class="cinema-container">
 
-    <h1>{{ cinema_session.movie }}</h1>             <!--Вывод инфы о фильме-->
+    <h1>{{ cinema_session.movie }}</h1>
 
     <div class="cinema-info">
         {{ cinema_session.date.strftime('%d.%m.%Y') }}
         |
         {{ cinema_session.time.strftime('%H:%M') }}
     </div>
+
+    {% for category, message in             
+        get_flashed_messages(with_categories=true) %}
+
+        <div class="{{ category }}">
+            {{ message }}
+        </div>
+
+    {% endfor %}
 
     {% if cinema_session.is_past %}
 
@@ -28,16 +37,43 @@
 
     <div class="hall">
 
-        {% for number in range(1, 31) %}        <!--Формирование 30 мест-->
+        {% for number in range(1, 31) %}                <!--Создание мест -->
 
             {% if number in seats %}
 
-                {% if seats[number].user_id == session['user_id'] %}  <!--Определение владельца места-->
+                {% if seats[number].user_id == session['user_id'] %}
 
-                    <div class="seat my-seat"
-                         title="Ваше место">
-                        {{ number }}
-                    </div>
+                    {% if cinema_session.is_past %}
+
+                        <div class="seat my-seat"
+                             title="Ваше место">
+                            {{ number }}
+                        </div>
+
+                    {% else %}              <!--Создание формы для каждог оместа-->
+                                            <!--При нажатии на кнопку форма отправляет запрос обработчику-->
+                        <form method="post"
+                              action="{{ url_for('manage_seat',
+                              session_id=cinema_session.id,
+                              seat_number=number) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ session['csrf_token'] }}">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="cancel">
+
+                            <button type="submit"
+                                    class="seat my-seat"
+                                    title="Отменить бронирование">
+                                {{ number }}
+                            </button>
+
+                        </form>
+
+                    {% endif %}
 
                 {% else %}
 
@@ -50,10 +86,36 @@
 
             {% else %}
 
-                <div class="seat free"
-                     title="Свободно">
-                    {{ number }}
-                </div>
+                {% if cinema_session.is_past %}
+
+                    <div class="seat free">
+                        {{ number }}
+                    </div>
+
+                {% else %}
+
+                    <form method="post"
+                          action="{{ url_for('manage_seat',
+                          session_id=cinema_session.id,
+                          seat_number=number) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ session['csrf_token'] }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="book">
+
+                        <button type="submit"
+                                class="seat free"
+                                title="Забронировать место">
+                            {{ number }}
+                        </button>
+
+                    </form>
+
+                {% endif %}
 
             {% endif %}
 
@@ -81,7 +143,7 @@
     </div>
 
     <div class="seats-count">
-        Свободных мест: {{ 30 - seats|length }} из 30    <!--Подсчет мест lenght - кол-во элементов в словаре-->
+        Свободных мест: {{ 30 - seats|length }} из 30
     </div>
 
     {% if seats %}

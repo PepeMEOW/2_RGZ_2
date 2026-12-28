@@ -1,5 +1,6 @@
 import os
 import string
+import secrets
 
 from flask import (
     Flask, render_template, request,
@@ -268,6 +269,9 @@ def show_session(session_id):             #чтобы с помощью id се�
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
+    if 'csrf_token' not in session:                                 #сервак проверяет токен
+        session['csrf_token'] = secrets.token_hex(32)
+
     conn, cur = db_connect()
 
     try:                            #Инфа о конкретном сеансе
@@ -316,6 +320,143 @@ def show_session(session_id):             #чтобы с помощью id се�
         seats=seats
     )
 
+
+@app.route(         #выбираем сеанс с которым нужно работать 
+    '/session/<int:session_id>/seat/<int:seat_number>',
+    methods=['POST']
+)
+def manage_seat(session_id, seat_number):
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    if not session.get('csrf_token') or (
+        request.form.get('csrf_token') != session['csrf_token']
+    ):
+        return 'Некорректный запрос', 400
+
+    if seat_number < 1 or seat_number > 30:
+        return 'Некорректный номер места', 400
+
+    action = request.form.get('action')
+
+    if action not in ('book', 'cancel'):
+        return 'Неизвестное действие', 400
+
+    user_id = session['user_id']        #id при авторизации
+
+    conn, cur = db_connect()
+
+    try:
+        cur.execute("""
+            SELECT id
+            FROM users
+            WHERE id = %s
+            FOR UPDATE;
+        """, (user_id,))
+
+        if cur.fetchone() is None:
+            session.clear()
+            return redirect(url_for('login'))
+
+        cur.execute("""
+            SELECT
+                id,
+                date + time <=
+                    (clock_timestamp() AT TIME ZONE 'Asia/Novosibirsk')
+                    AS is_past
+            FROM sessions
+            WHERE id = %s
+            FOR SHARE;
+        """, (session_id,))
+
+        cinema_session = cur.fetchone()  
+
+        if cinema_session is None:
+            flash('Сеанс не найден', 'error')
+            return redirect(url_for('index'))
+
+        if cinema_session['is_past']:           #проверка времени начала сеанса
+            flash('Нельзя изменить прошедший сеанс', 'error')
+
+            return redirect(url_for(
+                'show_session',
+                session_id=session_id
+            ))
+
+        if action == 'book':
+
+            cur.execute("""
+                SELECT COUNT(*) AS count
+                FROM bookings
+                WHERE user_id = %s AND session_id = %s;
+            """, (user_id, session_id))
+
+            count = cur.fetchone()['count']
+
+            if count >= 5:
+                flash(
+                    'Можно забронировать не более 5 мест',
+                    'error'
+                )
+
+                return redirect(url_for(
+                    'show_session',
+                    session_id=session_id
+                ))
+                                                            #подсчет броней
+            cur.execute("""
+                INSERT INTO bookings (
+                    user_id, session_id, seat_number
+                )
+                VALUES (%s, %s, %s)
+                ON CONFLICT (session_id, seat_number)
+                DO NOTHING
+                RETURNING id;
+            """, (user_id, session_id, seat_number))
+
+            booking = cur.fetchone()
+
+            if booking is None:
+                flash('Это место уже занято', 'error')
+            else:
+                flash(
+                    f'Место № {seat_number} забронировано',
+                    'success'
+                )
+
+        elif action == 'cancel':
+                                            #добавление броней в БД
+            cur.execute("""
+                DELETE FROM bookings
+                WHERE user_id = %s
+                    AND session_id = %s
+                    AND seat_number = %s
+                RETURNING id;
+            """, (user_id, session_id, seat_number))
+
+            booking = cur.fetchone()
+
+            if booking is None:
+                flash(
+                    'У вас нет брони на это место',
+                    'error'
+                )
+            else:
+                flash(
+                    f'Бронирование места № {seat_number} отменено',
+                    'success'
+                )
+
+        conn.commit()
+
+    finally:
+        db_close(conn, cur)
+
+    return redirect(url_for(
+        'show_session',
+        session_id=session_id
+    ))
 
 
 if __name__ == '__main__':
